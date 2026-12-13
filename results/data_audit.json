@@ -1,0 +1,73 @@
+{
+  "rows": 582,
+  "xlsx_columns": 79,
+  "csv_columns": 45,
+  "raw_missing": [
+    0,
+    0
+  ],
+  "shared_fields_checked": [
+    "Sex",
+    "Scholarship status",
+    "Level of physical activity",
+    "Dieting status",
+    "Willingness to gain body mass",
+    "BMI",
+    "Dairy products (g/2000 kcal)",
+    "Fats and sauces (g/2000 kcal)",
+    "Egg (g/2000 kcal)",
+    "Red meat (g/2000 kcal)",
+    "Poultry (g/2000 kcal)",
+    "Pork (g/2000 kcal)",
+    "Processed meat and offal (g/2000 kcal)",
+    "Fish and seafood (g/2000 kcal)",
+    "Vegetables (g/2000 kcal)",
+    "Pulses (g/2000 kcal)",
+    "Starchy vegetables (g/2000 kcal)",
+    "Fruits (g/2000 kcal)",
+    "Sweet products (g/2000 kcal)",
+    "Ready-to-eat meals (g/2000 kcal)",
+    "Fatty and salty products (g/2000 kcal)",
+    "GHGE (kg eCO2/day)",
+    "GHGE (kg eCO2/2000 kcal)",
+    "Under-reporters",
+    "Over-reporters"
+  ],
+  "age_cross_tab": {
+    "20 years old or over": {
+      ">20": 277,
+      "≤20": 112
+    },
+    "Under 20 years old": {
+      ">20": 0,
+      "≤20": 193
+    }
+  },
+  "score_disagreements": 557,
+  "energy_by_flag": [
+    {
+      "Under-reporters": "No",
+      "Over-reporters": "No",
+      "size": 398,
+      "min": 1024.57,
+      "median": 2181.56,
+      "max": 4714.96
+    },
+    {
+      "Under-reporters": "No",
+      "Over-reporters": "Yes",
+      "size": 158,
+      "min": 575.7,
+      "median": 1140.445,
+      "max": 1973.99
+    },
+    {
+      "Under-reporters": "Yes",
+      "Over-reporters": "No",
+      "size": 26,
+      "min": 3140.11,
+      "median": 4900.91,
+      "max": 7323.64
+    }
+  ]
+}

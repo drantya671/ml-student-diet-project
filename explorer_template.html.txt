@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is on the plate? | Profile explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#173b39;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{width:min(1060px,93%);margin:32px auto 50px}
+header{border-top:5px solid #146860;padding-top:16px}.kicker{color:#24665e;font-weight:720;letter-spacing:.13em;text-transform:uppercase;font-size:.73rem}
+h1,h2,p{margin:0}h1{font:normal clamp(2.3rem,5vw,4rem)/1.13 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+h2{font-size:1.13rem}p,small,footer{color:#4b625d}.intro{max-width:740px}
+nav,.controls,.summary,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{margin:24px 0 16px;gap:8px}button,select{font:inherit;color:inherit;background:#fff;border:1px solid #b2c5bd;border-radius:6px;max-width:100%;padding:8px 11px}button{cursor:pointer;font-size:.9rem;font-weight:600}button:hover,button[aria-pressed=true]{color:white;background:#12675e;border-color:#12675e}
+.controls{align-items:flex-end;padding:16px 0 20px;border-block:1px solid #c5d3c9}.controls label{flex:1;min-width:190px;font-size:.85rem;font-weight:660}.controls select{display:block;width:100%;margin-top:5px;font-weight:400}.summary{justify-content:space-between;margin:19px 0}.summary strong{font:normal 1.8rem Georgia,serif}.summary label{font-size:.88rem}input{accent-color:#146860;width:16px;height:16px;vertical-align:-2px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}.panel{background:#fff;border:1px solid #d5e0d7;border-radius:8px;padding:22px;min-width:0}
+.legend{font-size:.82rem;margin:5px 0 16px;gap:16px}.legend span:before{display:inline-block;content:'';margin-right:6px;background:#19776d;width:12px;height:9px}.legend span+span:before{height:13px;width:3px;background:#995411;vertical-align:-2px}
+.measure{margin:15px 0}.flex{justify-content:space-between;gap:5px}.flex b{font-size:.93rem}.value{font-size:.92rem;color:#12675e;font-weight:680}.ref{color:#875021;font-weight:500}.track{position:relative;background:#edf1ec;height:9px;margin:6px 0 5px;border-radius:2px}.fill{height:100%;background:#19776d;border-radius:2px}.mark{position:absolute;height:17px;width:3px;top:-4px;background:#995411}
+small{font-size:.8rem}h3{font-size:.9rem;margin:18px 0 8px}.strip{display:flex;height:14px;overflow:hidden;border-radius:2px;gap:0}.strip div{height:100%}.key{display:inline-block;width:10px;height:10px;margin-right:6px}.member{display:flex;justify-content:space-between;font-size:.84rem;margin:6px 0;gap:5px}.member strong{white-space:nowrap}aside{margin-top:18px;border-left:3px solid #19776d;background:#e6f0eb;padding:15px 18px;font-size:.94rem}footer{font-size:.83rem;margin-top:18px}#warn{color:#8e480b;font-weight:640;font-size:.9rem}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a25406;outline-offset:3px}
+@media(max-width:810px){.grid{grid-template-columns:1fr;gap:14px}.controls label{min-width:210px}.panel{padding:16px}main{margin-top:16px}}@media print{body{background:white}nav,button{display:none}.panel{break-inside:avoid}.grid{grid-template-columns:1fr 1fr}*{print-color-adjust:exact}}
+</style></head>
+<body><main><header><div class="kicker">Student diet study &nbsp; / &nbsp; Profile explorer</div>
+<h1>What is on the plate?</h1><p class="intro">Compare students who share a diet, cooking conditions or food priorities. Combine filters to see who belongs to all the selected groups and how their averages differ from the survey.</p></header>
+<nav aria-label="Examples"><button data-pick="3,0,0">Plant-rich diets</button><button data-pick="2,0,0">Mixed diets</button><button data-pick="0,0,2">Higher organic/local uptake</button><button data-pick="1,1,0">Low produce and lower cooking scores</button></nav>
+<div class="controls"><label>Food profile<select id="f"><option>All food profiles</option><option>F1 · Low produce and pulses</option><option>F2 · Mixed with meat and fish</option><option>F3 · Plant-rich, low meat</option></select></label>
+<label>Cooking conditions<select id="k"><option>All cooking profiles</option><option>K1 · Lower scores</option><option>K2 · Higher scores</option></select></label>
+<label>Purchasing profile<select id="p"><option>All purchasing profiles</option><option>P1 · Lower organic/local uptake</option><option>P2 · Higher organic/local uptake</option></select></label>
+<button id="reset">Reset</button></div>
+<div class="summary"><strong id="count" aria-live="polite"></strong><label><input id="clean" type="checkbox"> Exclude students with reporting flags</label></div>
+<div id="warn" role="status"></div>
+<div class="grid"><section class="panel"><h2>How the averages compare</h2><p class="legend flex"><span>Selected students</span><span id="reference">All students</span></p><div id="metrics"></div><small>Each bar starts at zero. Scales differ by measure and stay fixed across selections. Selected meats include red meat, pork, processed meat and offal.</small></section>
+<section class="panel"><h2>Who is in this selection?</h2><small>Percentages use the selected students as the denominator.</small><div id="groups"></div></section></div>
+<aside id="insight" aria-live="polite"></aside>
+<footer>Source · Student food-frequency and behavioural questionnaires. Excluding flagged rows changes the sample and reference means while keeping the original profile labels. The report separately tests refitting. All values are descriptive. No personal identifiers are embedded.</footer>
+</main><script>
+const data=/*GROUP_DATA*/[];
+const el=id=>document.getElementById(id), picks=Array.from(document.querySelectorAll('[data-pick]'));
+const controls=['f','k','p'].map(el);
+const measures=[['GHGE intensity','Emissions intensity','kg CO₂e per 2,000 kcal',2],['GHGE daily','Daily emissions','kg CO₂e per day',2],['PANDiet','Nutrient adequacy','PANDiet points',1],['Vegetables','Vegetables','g per 2,000 kcal',0],['Pulses','Pulses','g per 2,000 kcal',1],['Meat','Selected meats','g per 2,000 kcal',1]];
+const names=[['Food',['F1 · Low produce','F2 · Mixed','F3 · Plant-rich']],['Cooking',['K1 · Lower scores','K2 · Higher scores']],['Purchasing',['P1 · Lower uptake','P2 · Higher uptake']]];
+const colors=['#116d65','#bd7843','#52638a'];
+function render(){
+ const [f,k,p]=controls.map(x=>x.selectedIndex), clean=Number(el('clean').checked);
+ const get=(a,b,c)=>data.find(r=>r.Food===a&&r.Kitchen===b&&r.Purchasing===c&&r.unflagged_only===clean);
+ const s=get(f,k,p), all=get(0,0,0);
+ picks.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===[f,k,p].join(','))));
+ el('count').textContent=s.n+' of '+all.n+' students · '+(100*s.n/all.n).toFixed(1)+'%';
+ el('reference').textContent=clean?'All unflagged students':'All students';
+ el('warn').textContent=s.n<30?'Small group. A few students can shift these averages substantially.':'';
+ el('metrics').innerHTML=measures.map(([key,title,unit,n])=>{
+ const cap=Math.max(...data.map(r=>r[key]))*1.04, width=v=>100*v/cap;
+ return '<div class="measure"><div class="flex"><b>'+title+'</b><span class="value">'+s[key].toFixed(n)+' &nbsp; <span class="ref">'+all[key].toFixed(n)+'</span></span></div><div class="track"><div class="fill" style="width:'+width(s[key])+'%"></div><div class="mark" style="left:'+width(all[key])+'%"></div></div><small>'+unit+'</small></div>'}).join('');
+ el('groups').innerHTML=names.map(([title,labels])=>'<h3>'+title+'</h3><div class="strip">'+labels.map((v,i)=>'<div style="width:'+100*s[v.slice(0,2)]/s.n+'%;background:'+colors[i]+'"></div>').join('')+'</div>'+labels.map((v,i)=>{const a=s[v.slice(0,2)];return '<div class="member"><span><span class="key" style="background:'+colors[i]+'"></span>'+v+'</span><strong>'+a+' · '+(100*a/s.n).toFixed(1)+'%</strong></div>'}).join('')).join('');
+ const a=get(f,k,1),b=get(f,k,2), val=r=>r['GHGE intensity'].toFixed(2);
+ el('insight').textContent='Holding the food and cooking filters fixed, mean emissions are '+val(a)+' for P1 (n = '+a.n+') and '+val(b)+' for P2 (n = '+b.n+') in kg CO₂e per 2,000 kcal. '+(Math.min(a.n,b.n)<30?'One of these two groups has fewer than 30 students. Treat this contrast cautiously.':'These averages describe associations. Other differences between the groups could explain the gap.');
+}
+function select(arr){controls.forEach((v,i)=>v.selectedIndex=arr[i]);render()}
+picks.forEach(b=>b.onclick=()=>select(b.dataset.pick.split(',').map(Number)));
+[...controls,el('clean')].forEach(x=>x.onchange=render);
+el('reset').onclick=()=>{el('clean').checked=false;select([0,0,0])};
+select([3,0,0]);
+</script></body></html>
