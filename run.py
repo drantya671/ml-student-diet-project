@@ -6,7 +6,7 @@ import sys
 import os
 
 def main():
-    """Rebuild the analysis, both reports, and run the numerical checks."""
+    """Rebuild the analysis, both reports, run the checks, and prepare the Pages directory."""
     os.environ['OPENBLAS_NUM_THREADS'] = '1'
     os.environ['MKL_NUM_THREADS'] = '1'
     from analyze import main as analyze
@@ -19,9 +19,9 @@ def main():
     out = base / 'results'
     frame = analyze(args.data, out)
     build(frame, out)
-    for script in ('make_report.py', 'make_explorer.py', 'verify.py'):
+    for script in ('make_report.py', 'make_explorer.py', 'verify.py', 'make_docs.py'):
         subprocess.run([sys.executable, str(base / script)], check=True)
-    print('Rebuilt tables, PDF and explorer in', base)
+    print('Rebuilt tables, reports, and Pages files in', base)
 
 
 if __name__ == '__main__':
