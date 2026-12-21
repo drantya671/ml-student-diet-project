@@ -88,4 +88,6 @@ def build(frame, template):
 if __name__ == '__main__':
     frame = pd.read_csv(ROOT / 'results/explorer_groups.csv')
     template = (ROOT / 'explorer_template.html.txt').read_text(encoding='utf-8')
-    (ROOT / 'Profile_explorer.html').write_text(build(frame, template), encoding='utf-8')
+    output_dir = ROOT / 'docs'
+    output_dir.mkdir(exist_ok=True)
+    (output_dir / 'Profile_explorer.html').write_text(build(frame, template), encoding='utf-8')

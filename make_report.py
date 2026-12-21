@@ -242,8 +242,9 @@ def main():
     root = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--results', type=Path, default=root / 'results')
-    parser.add_argument('--out', type=Path, default=root / 'Student_diet_profiles.pdf')
+    parser.add_argument('--out', type=Path, default=root / 'docs' / 'Student_diet_profiles.pdf')
     args = parser.parse_args()
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     build_report(args.results, args.out)
 
 

@@ -4,7 +4,7 @@
 - [Read the PDF report](https://drantya671.github.io/ml-student-diet-project/Student_diet_profiles.pdf)
 - [Project documentation and Python API reference](https://drantya671.github.io/ml-student-diet-project/)
 
-The report describes food intake, cooking conditions and purchasing priorities in a survey of 582 students. The explorer uses the saved group summaries and also works offline: open `Profile_explorer.html` in a browser. Neither output needs Python to read.
+The report describes food intake, cooking conditions and purchasing priorities in a survey of 582 students. The explorer uses the saved group summaries and also works offline: open `docs/Profile_explorer.html` in a browser. Neither output needs Python to read.
 
 ## Two comparisons to try
 
@@ -47,13 +47,13 @@ python make_explorer.py
 python verify.py
 ```
 
-Run `python make_docs.py` to refresh the GitHub Pages files in `docs/`. Open `docs/index.html` to read them offline. The live site deploys from `main` → `/docs`.
+The report builders write only to `docs/`. Run `python make_docs.py` to refresh the API reference there. Open `docs/index.html` to read them offline. The live site deploys from `main` → `/docs`.
 
 ## How the project is organized
 
 - `analyze.py` checks source alignment, constructs features and implements k-means++, Lloyd updates, Euclidean silhouette, Calinski-Harabasz and pair-count adjusted Rand index using NumPy. Each candidate uses seed 41 and 20 starts. Groups are ordered by their mean vegetable intake, cooking skills or ethical concern within the corresponding view.
 - `extensions.py` compares emissions with 5,000 within-group bootstrap replicates per contrast (seed 413), refits the three-group food model seven times with one feature omitted, compares two and three food groups and calculates all 72 explorer selections.
-- `make_report.py` draws the report using ReportLab. `make_explorer.py` uses pandas to render the tables and Python’s XML library to generate SVG figures for all 72 aggregate states. A small JavaScript handler changes the displayed state; the report works offline. The template is a source file. Open `Profile_explorer.html` to use the finished explorer.
+- `make_report.py` draws the report using ReportLab. `make_explorer.py` uses pandas to render the tables and Python’s XML library to generate SVG figures for all 72 aggregate states. A small JavaScript handler changes the displayed state; the report works offline. The template is a source file. Open `docs/Profile_explorer.html` to use the finished explorer.
 - `verify.py` tests the algorithms on a small example and cross-checks model choices, tables, group sizes, survey results and explorer counts.
 
 ## Results directory

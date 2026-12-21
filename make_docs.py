@@ -4,7 +4,6 @@ import inspect
 from html import escape
 from pathlib import Path
 import pydoc
-import shutil
 
 ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/drantya671/ml-student-diet-project"
@@ -110,21 +109,13 @@ def module_page(name):
 
 
 def main():
-    """Build the self-contained Pages directory from the reference and reports."""
+    """Write the pydoc reference to docs/, alongside the report outputs."""
     out = ROOT / "docs"
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(wrap("Documentation", OVERVIEW, "index"), encoding="utf-8")
     for name in MODULES:
         (out / f"{name}.html").write_text(wrap(name, module_page(name), name), encoding="utf-8")
-    # The published explorer is inside docs/, so its back link is a sibling.
-    explorer = (ROOT / "Profile_explorer.html").read_text(encoding="utf-8")
-    old_href = 'href="./docs/index.html"'
-    if explorer.count(old_href) != 1:
-        raise ValueError("Expected one documentation link in the generated explorer.")
-    (out / "Profile_explorer.html").write_text(
-        explorer.replace(old_href, 'href="./index.html"'), encoding="utf-8")
-    shutil.copyfile(ROOT / "Student_diet_profiles.pdf", out / "Student_diet_profiles.pdf")
-    print(f"Prepared {len(MODULES) + 1} documentation pages and both reports in docs/")
+    print(f"Generated {len(MODULES) + 1} documentation pages in docs/")
 
 
 if __name__ == "__main__":
