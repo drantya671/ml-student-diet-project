@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>analyze | Student diet project</title>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header><a class="brand" href="index.html">Student diet project</a>
+<nav aria-label="Project links"><a href="../Profile_explorer.html">Explorer</a>
+<a href="../Student_diet_profiles.pdf">PDF report</a>
+<a href="https://github.com/drantya671/ml-student-diet-project">GitHub repository</a></nav></header>
+<div class="layout"><aside><nav aria-label="Documentation"><ul><li><a href="index.html">Overview</a></li><li><a href="run.html">run.py</a></li><li><a aria-current="page" href="analyze.html">analyze.py</a></li><li><a href="extensions.html">extensions.py</a></li><li><a href="make_report.html">make_report.py</a></li><li><a href="make_explorer.html">make_explorer.py</a></li><li><a href="verify.html">verify.py</a></li><li><a href="make_docs.html">make_docs.py</a></li></ul></nav></aside>
+<main><h1><code>analyze.py</code></h1><p>Survey preparation and clustering</p><div class="synopsis">Reproduce the student diet analysis from the original CSV/XLSX. See README.md.</div><p><a href="https://github.com/drantya671/ml-student-diet-project/blob/main/analyze.py">View source on GitHub</a></p><h2>Functions</h2><dl><dt><a name="-ari"><strong>ari</strong></a>(a, b)</dt><dd><span class="code">Measure chance-adjusted agreement between two partitions of the same rows.</span></dd></dl>
+<dl><dt><a name="-fit"><strong>fit</strong></a>(x, k, seed, starts=20)</dt><dd><span class="code">Lloyd's algorithm with k-means++ starts and minimum within-cluster SSE.</span></dd></dl>
+<dl><dt><a name="-load_data"><strong>load_data</strong></a>(path)</dt><dd><span class="code">Load and align the two survey files; return the feature frame and audit.</span></dd></dl>
+<dl><dt><a name="-main"><strong>main</strong></a>(data, out)</dt><dd><span class="code">Fit the three clustering views, save diagnostics, and return the labelled frame.</span></dd></dl>
+<dl><dt><a name="-metrics"><strong>metrics</strong></a>(x, lab, D)</dt><dd><span class="code">Calculate silhouette and Calinski-Harabasz scores for the given labels.</span></dd></dl>
+<dl><dt><a name="-prepare"><strong>prepare</strong></a>(raw, view)</dt><dd><span class="code">Apply the Food-only log transform and standardize the selected features.</span></dd></dl>
+<dl><dt><a name="-sqdist"><strong>sqdist</strong></a>(x, y)</dt><dd><span class="code">Return the pairwise squared Euclidean distances between rows of x and y.</span></dd></dl>
+<footer>Function reference generated with Python's <code>pydoc</code>.</footer></main></div>
+</body></html>

@@ -10,10 +10,12 @@ root = base / 'results'
 
 
 def read(name):
+    """Read a saved results table by its name without the .csv extension."""
     return pd.read_csv(root / (name + '.csv'))
 
 
 def verify():
+    """Check saved outputs against cohort totals, toy cases, and regeneration."""
     # A toy example with known group memberships and hand-calculated distances.
     points = np.array([[0.], [1.], [9.], [10.]])
     labels = fit(points, 2, seed=41)

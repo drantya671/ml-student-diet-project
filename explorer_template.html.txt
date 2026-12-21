@@ -29,7 +29,7 @@ tbody th[scope=row]{font-weight:500}small{color:#474747;display:block;font-weigh
 <body><main>
 <header><div class="course">Machine Learning · Project 2 · Lodz University of Technology</div>
 <h1>Student diet profiles</h1>
-<p>Compare food intake, cooking conditions and purchasing habits in the student survey. <a href="./Student_diet_profiles.pdf">PDF report</a></p></header>
+<p>Compare food intake, cooking conditions and purchasing habits in the student survey. <a href="./Student_diet_profiles.pdf">PDF report</a> · <a href="./docs/index.html">Documentation</a></p></header>
 <form id="filters">
 <fieldset><legend>Filter the survey</legend>
 <label>Food profile<select id="f"><option>All food profiles</option><option>F1 · Low produce and pulses</option><option>F2 · Mixed with meat and fish</option><option selected>F3 · Plant-rich, low meat</option></select></label>

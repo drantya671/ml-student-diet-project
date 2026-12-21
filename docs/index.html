@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation | Student diet project</title>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header><a class="brand" href="index.html">Student diet project</a>
+<nav aria-label="Project links"><a href="../Profile_explorer.html">Explorer</a>
+<a href="../Student_diet_profiles.pdf">PDF report</a>
+<a href="https://github.com/drantya671/ml-student-diet-project">GitHub repository</a></nav></header>
+<div class="layout"><aside><nav aria-label="Documentation"><ul><li><a aria-current="page" href="index.html">Overview</a></li><li><a href="run.html">run.py</a></li><li><a href="analyze.html">analyze.py</a></li><li><a href="extensions.html">extensions.py</a></li><li><a href="make_report.html">make_report.py</a></li><li><a href="make_explorer.html">make_explorer.py</a></li><li><a href="verify.html">verify.py</a></li><li><a href="make_docs.html">make_docs.py</a></li></ul></nav></aside>
+<main><h1>Student diet project documentation</h1>
+<p>Machine Learning · Project 2 · Lodz University of Technology</p>
+<p>The study uses three separate k-means models to describe food intake, cooking
+conditions and purchasing habits in a survey of 582 students. It is an exploratory
+study, not a prediction or causal analysis.</p>
+
+<h2>How the project runs</h2>
+<ol>
+  <li><a href="analyze.html">analyze.py</a> checks alignment between the two course
+      files, builds the features, fits the three views, and writes profiles and diagnostics.</li>
+  <li><a href="extensions.html">extensions.py</a> compares estimated emissions,
+      checks sensitivity to model choices, and builds the 72 aggregate explorer states.</li>
+  <li><a href="make_report.html">make_report.py</a> reads the saved results to build the PDF.
+      <a href="make_explorer.html">make_explorer.py</a> reads the aggregate table to build the interactive page.</li>
+  <li><a href="verify.html">verify.py</a> checks the clustering routines on a toy problem
+      and checks that the saved outputs agree with the reported results.</li>
+</ol>
+<p><a href="run.html">run.py</a> runs these steps in order. The explorer filters
+precomputed results; opening it does not rerun clustering or read individual responses.</p>
+
+<h2>Rebuild locally</h2>
+<p>From the repository root, install the pinned dependencies. For a full rebuild,
+place the original XLSX and semicolon-delimited CSV from the assignment in
+<code>data/</code>, preserving their original row order.</p>
+<pre><code>python -m pip install -r requirements.txt
+python run.py --data ./data</code></pre>
+<p>To refresh the reports from the saved <code>results/</code> tables, or rebuild
+these documentation pages without reading the raw survey data:</p>
+<pre><code>python make_report.py
+python make_explorer.py
+python verify.py
+python make_docs.py</code></pre>
+
+<h2>Where to look</h2>
+<table><thead><tr><th scope="col">File or folder</th><th scope="col">Contents</th></tr></thead><tbody>
+<tr><th scope="row"><code>results/profiles.csv</code></th><td>Group sizes and profile means in original units</td></tr>
+<tr><th scope="row"><code>results/models.csv</code> and <code>stability.csv</code></th><td>Candidate fits, baselines and refitting checks</td></tr>
+<tr><th scope="row"><code>results/emissions_contrasts.csv</code></th><td>Differences in group means and fixed-label bootstrap intervals</td></tr>
+<tr><th scope="row"><code>results/explorer_groups.csv</code></th><td>Aggregate values for each filter combination</td></tr>
+<tr><th scope="row"><code>explorer_template.html.txt</code></th><td>Editable source for the explorer layout and controls</td></tr>
+</tbody></table>
+<p>Use the sidebar links for function signatures and docstrings. See the PDF
+for the statistical interpretation and limitations.</p><footer>Function reference generated with Python's <code>pydoc</code>.</footer></main></div>
+</body></html>

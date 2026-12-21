@@ -56,6 +56,7 @@ def diagnostic_tables(frame, out):
 
 
 def build(frame, out):
+    """Write the interval, sensitivity, and explorer summary tables."""
     compare_emissions(frame).to_csv(out/'emissions_contrasts.csv', index=False)
     diagnostic_tables(frame, out)
     # Only aggregate records are used in the offline explorer.

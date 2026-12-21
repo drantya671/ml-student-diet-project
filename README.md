@@ -1,7 +1,8 @@
 # What is on the plate?
 
-[Open the interactive explorer](https://drantya671.github.io/ml-student-diet-project/)
-[Read the PDF report](https://drantya671.github.io/ml-student-diet-project/Student_diet_profiles.pdf)
+- [Open the interactive explorer](https://drantya671.github.io/ml-student-diet-project/)
+- [Read the PDF report](https://drantya671.github.io/ml-student-diet-project/Student_diet_profiles.pdf)
+- [Project documentation and Python API reference](https://drantya671.github.io/ml-student-diet-project/docs/)
 
 The report describes food intake, cooking conditions and purchasing priorities in a survey of 582 students. The explorer uses the saved group summaries and also works offline: open `Profile_explorer.html` in a browser. Neither output needs Python to read.
 
@@ -45,6 +46,8 @@ python make_report.py
 python make_explorer.py
 python verify.py
 ```
+
+To regenerate the static API reference from the source code, run `python make_docs.py`. Open `docs/index.html` to read it offline.
 
 ## How the project is organized
 

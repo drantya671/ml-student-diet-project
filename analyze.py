@@ -12,6 +12,7 @@ VIEWS = {
 BASE = {'Food':'Vegetables','Kitchen':'Skills','Purchasing':'Ethics'}
 MEASURES = ['PANDiet','sPNNS (XLSX)','GHGE intensity','GHGE daily','Living alone (%)','Price','Environment knowledge','Scholarship (%)']
 def load_data(path):
+    """Load and align the two survey files; return the feature frame and audit."""
     a=pd.read_excel(path/'Student_cluster_data_OSF_VF.xlsx')
     b=pd.read_csv(path/'open_data_behavioural_determinants_VF.csv',sep=';')
     assert len(a)==len(b) and a.ID.is_unique and a.ID.notna().all()
@@ -33,12 +34,14 @@ def load_data(path):
     return d,audit
 
 def prepare(raw,view):
+    """Apply the Food-only log transform and standardize the selected features."""
     arr=np.log1p(raw) if view=='Food' else raw
     scale=arr.std(axis=0)
     assert (scale>0).all()
     return (arr-arr.mean(axis=0))/scale
 
 def sqdist(x,y):
+    """Return the pairwise squared Euclidean distances between rows of x and y."""
     return np.maximum((x*x).sum(1)[:,None]+(y*y).sum(1)[None,:]-2*x@y.T,0)
 
 def fit(x,k,seed,starts=20):
@@ -61,6 +64,7 @@ def fit(x,k,seed,starts=20):
     return result
 
 def ari(a,b):
+    """Measure chance-adjusted agreement between two partitions of the same rows."""
     _,a=np.unique(a,return_inverse=True); _,b=np.unique(b,return_inverse=True)
     t=np.zeros((a.max()+1,b.max()+1),int);np.add.at(t,(a,b),1)
     pairs=lambda v: np.sum(v*(v-1)/2)
@@ -69,6 +73,7 @@ def ari(a,b):
     return (s-e)/den if den else 1.
 
 def metrics(x,lab,D):
+    """Calculate silhouette and Calinski-Harabasz scores for the given labels."""
     groups=np.unique(lab); n=len(x);k=len(groups); scores=np.zeros(n)
     for i in groups:
         a=(lab==i); m=a.sum()
@@ -81,6 +86,7 @@ def metrics(x,lab,D):
     return {'silhouette':scores.mean(),'CH':(T-W)/(k-1)/(W/(n-k)), 'smallest':int(np.bincount(lab).min())}
 
 def main(data,out):
+    """Fit the three clustering views, save diagnostics, and return the labelled frame."""
     out.mkdir(parents=True,exist_ok=True); d,audit=load_data(data)
     assignments=d[['ID','Flagged']].copy(); candidates=[]; checks=[];profiles=[]; overlaps=[]
     for view,cols in VIEWS.items():

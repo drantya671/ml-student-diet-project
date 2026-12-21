@@ -5,19 +5,24 @@ import subprocess
 import sys
 import os
 
-os.environ['OPENBLAS_NUM_THREADS'] = '1'
-os.environ['MKL_NUM_THREADS'] = '1'
-from analyze import main
-from extensions import build
+def main():
+    """Rebuild the analysis, both reports, and run the numerical checks."""
+    os.environ['OPENBLAS_NUM_THREADS'] = '1'
+    os.environ['MKL_NUM_THREADS'] = '1'
+    from analyze import main as analyze
+    from extensions import build
 
-if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Rebuild the student diet project')
     parser.add_argument('--data', required=True, type=Path, help='Directory with original CSV and XLSX')
     args = parser.parse_args()
     base = Path(__file__).resolve().parent
     out = base / 'results'
-    frame = main(args.data, out)
+    frame = analyze(args.data, out)
     build(frame, out)
     for script in ('make_report.py', 'make_explorer.py', 'verify.py'):
         subprocess.run([sys.executable, str(base / script)], check=True)
     print('Rebuilt tables, PDF and explorer in', base)
+
+
+if __name__ == '__main__':
+    main()

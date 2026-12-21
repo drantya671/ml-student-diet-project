@@ -73,6 +73,7 @@ def render(data, caps, key):
 
 
 def build(frame, template):
+    """Validate all 72 aggregate states and render a self-contained HTML page."""
     data = frame.set_index(KEYS, verify_integrity=True)
     expected = {(f, k, p, c) for f in range(4) for k in range(3) for p in range(3) for c in range(2)}
     assert set(data.index) == expected and (data.n > 0).all()
