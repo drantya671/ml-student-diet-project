@@ -1,13 +1,15 @@
 # What is on the plate?
 
-**Student_diet_profiles.pdf** presents the findings and methods in seven pages. **Profile_explorer.html** opens offline in a browser. Extract the archive first. Both outputs are ready to read without Python or any additional downloads.
+[Open the interactive explorer](https://drantya671.github.io/ml-student-diet-project/) · [Read the PDF report](https://drantya671.github.io/ml-student-diet-project/Student_diet_profiles.pdf)
+
+The report describes food intake, cooking conditions and purchasing priorities in a survey of 582 students. The explorer uses the saved group summaries and also works offline: open `Profile_explorer.html` in a browser. Neither output needs Python to read.
 
 ## Two comparisons to try
 
 1. Switch between **Plant-rich diets** and **Mixed diets** in the explorer. Notice the difference in emissions intensity alongside the much smaller change in PANDiet. Page 6 shows what happens to these groups when only two food clusters are allowed.
-2. Select **Low produce and pulses** and compare the two purchasing groups using the summary under the charts. Switch the food filter to **Mixed**. The direction of the difference changes. Page 4 shows the uncertainty in both comparisons.
+2. Select **Low produce and pulses** and compare the two purchasing groups using the Purchasing comparison below the tables. Switch the food filter to **Mixed**. The direction of the difference changes. Page 4 shows the uncertainty in both comparisons.
 
-The filters intersect. For example, F3 and K2 together select 57 students. Each percentage in the membership chart uses the filtered count. The reference line uses the full survey or the unflagged sample, depending on the checkbox. The checkbox retains the original labels. The refitting test on page 5 separately learns new clusters among the 398 unflagged students.
+The filters intersect. For example, F3 and K2 together select 57 students. Each percentage in the profile breakdown uses the filtered count. The comparison column uses the full survey or the unflagged sample, depending on the checkbox. The checkbox retains the original labels. The refitting test on page 5 separately learns new clusters among the 398 unflagged students.
 
 ## Rebuild from the course data
 
@@ -33,11 +35,21 @@ python run.py --data "$HOME/Downloads/Data+Description"
 
 The command regenerates the results, report and explorer and runs the numerical checks. To check the saved outputs alone, use `python verify.py`. The report text and numerical checks describe this specific cohort. Changing datasets or model settings requires revisiting the written conclusions.
 
+## Rebuild just the reports
+
+If you already have the saved `results/` tables, you can refresh the PDF and explorer without rerunning the clustering:
+
+```sh
+python make_report.py
+python make_explorer.py
+python verify.py
+```
+
 ## How the project is organized
 
 - `analyze.py` checks source alignment, constructs features and implements k-means++, Lloyd updates, Euclidean silhouette, Calinski-Harabasz and pair-count adjusted Rand index using NumPy. Each candidate uses seed 41 and 20 starts. Groups are ordered by their mean vegetable intake, cooking skills or ethical concern within the corresponding view.
 - `extensions.py` compares emissions with 5,000 within-group bootstrap replicates per contrast (seed 413), refits the three-group food model seven times with one feature omitted, compares two and three food groups and calculates all 72 explorer selections.
-- `make_report.py` draws the report using ReportLab. `make_explorer.py` fills the offline HTML template with aggregate results. The template is a source file. Open `Profile_explorer.html` to use the finished explorer.
+- `make_report.py` draws the report using ReportLab. `make_explorer.py` uses pandas to render the tables and Python’s XML library to generate SVG figures for all 72 aggregate states. A small JavaScript handler changes the displayed state; the report works offline. The template is a source file. Open `Profile_explorer.html` to use the finished explorer.
 - `verify.py` tests the algorithms on a small example and cross-checks model choices, tables, group sizes, survey results and explorer counts.
 
 ## Results directory

@@ -6,7 +6,6 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
-from reportlab.pdfbase.pdfmetrics import stringWidth
 
 ap=argparse.ArgumentParser()
 ap.add_argument('--results',type=Path,default=Path(__file__).parent/'results')
@@ -18,8 +17,8 @@ over=pd.read_csv(r/'overlap.csv');assign=pd.read_csv(r/'assignments.csv')
 assert len(assign)==582, 'This narrative interprets the original survey only.'
 W,H=A4;L=44;R=W-44;span=R-L
 c=canvas.Canvas(str(args.out),pagesize=A4,invariant=1)
-c.setTitle('What is on the plate?');c.setAuthor('Student diet analysis')
-ink='#172F31'; teal='#126C68'; mute='#46615F';rule='#CBD9D6';bg='#EBF3F1';gold='#AD7130';paper='#FFFFFF'
+c.setTitle('Student diet profiles');c.setAuthor('Machine Learning course project')
+ink='#202124'; teal='#32536B'; mute='#474747'; rule='#D4D4D4'; bg='#F1F1F1'; gold='#727272'
 def txt(x,y,s,size=10,font='Helvetica',color=ink,align='left'):
     c.setFillColor(HexColor(color));c.setFont(font,size)
     getattr(c,{'left':'drawString','right':'drawRightString','center':'drawCentredString'}[align])(x,H-y,str(s))
@@ -27,44 +26,66 @@ def line(x,y,x2,y2,color=rule,width=.6):
     c.setStrokeColor(HexColor(color));c.setLineWidth(width);c.line(x,H-y,x2,H-y2)
 def rect(x,y,w,h,color):
     c.setFillColor(HexColor(color));c.rect(x,H-y-h,w,h,stroke=0,fill=1)
-def para(s,y,x=L,w=span,size=11,lead=16,color=ink,font='Helvetica'):
+def para(s,y,x=L,w=span,size=11,lead=16,color=ink,font='Times-Roman'):
     for row in simpleSplit(s,font,size,w):
         txt(x,y,row,size,font,color);y+=lead
     return y
-def head(n,section,title,deck):
-    txt(L,39,'HUMANE UNIVERSITY OF TECHNOLOGY   /   STUDENT DIET STUDY',8,'Helvetica-Bold',teal)
-    txt(R,39,section.upper(),8,'Helvetica-Bold',mute,'right');line(L,50,R,50)
-    txt(L,91,title,27,'Helvetica-Bold');return para(deck,117,size=12,lead=17,color=mute)+18
+def head(n, title, deck):
+    if n == 1:
+        txt(L, 42, 'Machine Learning | Project 2 | Lodz University of Technology',
+            9, 'Helvetica', mute)
+        txt(L, 78, 'Student diet profiles', 28, 'Times-Bold')
+        txt(L, 103, 'Food intake, cooking conditions and purchasing priorities',
+            12, 'Times-Italic', mute)
+        return para(deck, 133, size=11.5, lead=15, color=ink,
+                    font='Times-Roman') + 18
+    txt(L, 47, 'Student diet profiles', 9, 'Helvetica', mute)
+    txt(L, 84, f'{n}. {title}', 23, 'Times-Bold')
+    return para(deck, 110, size=11.5, lead=15, color=ink,
+                font='Times-Roman') + 18
+
 def foot(n):
-    line(L,799,R,799);txt(L,817,'TASK 2     /     Exploratory analysis of 582 student food-frequency questionnaires',8,'Helvetica',mute)
-    txt(R,817,f'{n} / 7',8,'Helvetica-Bold',teal,'right');c.showPage()
-def sect(s,y):
-    txt(L,y,s,15,'Helvetica-Bold');return y+22
-def tab(y,heads,widths,rows):
-    assert abs(sum(widths)-span)<1
-    rect(L,y,span,23,bg); xs=[L]
-    for width in widths:xs.append(xs[-1]+width)
-    for i,ss in enumerate(heads):
-        xx=xs[i]+7 if i==0 else xs[i+1]-7
-        txt(xx,y+16,ss,9,'Helvetica-Bold',teal,'left' if i==0 else 'right')
-    y+=23
+    line(L, 797, R, 797)
+    txt(L, 813, 'Machine Learning | Project 2', 8, 'Helvetica', mute)
+    txt(R, 813, n, 8, 'Helvetica', mute, 'right')
+    c.showPage()
+
+def sect(s, y):
+    txt(L, y, s, 14, 'Times-Bold')
+    return y + 22
+
+def tab(y, heads, widths, rows):
+    assert abs(sum(widths) - span) < 1
+    xs = [L]
+    for width in widths:
+        xs.append(xs[-1] + width)
+    line(L, y, R, y, mute, .65)
+    for i, label in enumerate(heads):
+        x = xs[i] + 6 if i == 0 else xs[i + 1] - 6
+        txt(x, y + 15, label, 9, 'Helvetica-Bold', ink,
+            'left' if i == 0 else 'right')
+    y += 21
+    line(L, y, R, y, mute, .5)
     for row in rows:
-        for i,ss in enumerate(row):
-            xx=xs[i]+7 if i==0 else xs[i+1]-7
-            txt(xx,y+16,ss,10,'Helvetica',ink,'left' if i==0 else 'right')
-        y+=23;line(L,y,R,y)
-    return y+17
+        for i, value in enumerate(row):
+            x = xs[i] + 6 if i == 0 else xs[i + 1] - 6
+            txt(x, y + 15, value, 10, 'Helvetica', ink,
+                'left' if i == 0 else 'right')
+        y += 22
+    line(L, y, R, y, mute, .5)
+    return y + 17
+
 def note(s,y):return para(s,y,size=9.4,lead=14,color=mute)
 def by(view,keys):
     p=prof.loc[view];return [[label,*[format(v,fmt) for v in p[key]]] for key,label,fmt in keys]
 def t3(y,h,rows):return tab(y,h,[span-246,82,82,82],rows)
 def t2(y,h,rows):return tab(y,h,[span-210,105,105],rows)
 
-y=head(1,'01   Findings','What is on the plate?','Among 582 students, the plant-rich group averaged 32% lower dietary emissions per 2,000 kcal than the mixed group. Emissions differed by just 1.6% between the two purchasing profiles.')
+y=head(1,'What is on the plate?','In this survey of 582 students, estimated emissions per 2,000 kcal were 32% lower in the plant-rich group than in the mixed group. The two purchasing profiles showed no clear difference overall.')
 y=sect('Three food profiles',y)
 p=prof.loc['Food']
 for key,label,body in [(1,'F1   Low produce and pulses','This group averaged 82 g of vegetables and 2 g of pulses per 2,000 kcal. It had the lowest mean nutritional adequacy score and the highest proportion living alone (62%).'),(2,'F2   Mixed, with meat and fish','Vegetable intake was nearly three times that of F1, alongside the highest meat, fish and ready-meal intakes. Nutrient adequacy was higher than in F1, but emissions intensity was also the highest of the three.'),(3,'F3   Plant-rich, low meat','This group averaged 340 g of vegetables, 67 g of pulses and 4 g of the selected meats. Its sweet-food intake was similar to F1. The profile does not establish that individuals followed a vegetarian diet.')]:
-    txt(L,y,label,12,'Helvetica-Bold',teal);txt(R,y,f'{int(p.loc[key,"n"])} students   /   {100*p.loc[key,"n"]/len(assign):.1f}%',10,'Helvetica',mute,'right');y=para(body,y+17,size=10.6,lead=15)+11
+    txt(L,y,label,12,'Times-Bold',ink);txt(R,y,f'{int(p.loc[key,"n"])} students   /   {100*p.loc[key,"n"]/len(assign):.1f}%',10,'Helvetica',mute,'right');y=para(body,y+17,size=10.6,lead=15)+11
 y=sect('Food intake and dietary outcomes',y+1)
 y=t3(y-8,['Group means','F1','F2','F3'],by('Food',[(k,l,f) for k,l,f in [('Vegetables','Vegetables',' .0f'),('Fruit','Fruit','.0f'),('Pulses','Pulses','.0f'),('Meat','Red meat, pork, processed meat/offal','.0f'),('Fish','Fish and seafood','.0f'),('Ready meals','Ready-to-eat meals','.0f'),('Sweet foods','Sweet products','.0f'),('PANDiet','PANDiet adequacy score','.1f'),('sPNNS (XLSX)','sPNNS-GS2 guideline score','.2f'),('GHGE intensity','Emissions, kg CO2e / 2,000 kcal','.2f')]]))
 y=note('Food quantities are grams per 2,000 kcal. The final three rows were excluded from clustering. Higher PANDiet and sPNNS-GS2 indicate greater adequacy and closer adherence to dietary recommendations, respectively.',y)
@@ -81,7 +102,7 @@ for i in [1,2,3]:
 for v in range(3,8):txt(px(v),y,str(v),8,'Helvetica',mute,'center')
 assert y<798,y
 foot(1)
-y=head(2,'02   Profiles','Cooking and purchasing','Two further partitions ask what students can do in the kitchen and what they consider when choosing food. Each uses a different set of survey responses.')
+y=head(2,'Cooking and purchasing','Two further partitions ask what students can do in the kitchen and what they consider when choosing food. Each uses a different set of survey responses.')
 y=sect('Cooking conditions',y)
 y=t2(y-8,['Group means','K1  Lower','K2  Higher'],by('Kitchen',[('n','Students','.0f'),('Skills','Self-rated cooking skills (1-7)','.2f'),('Equipment','Equipment available (0-24)','.1f'),('Cooking rating','Perception of cooking (0-10)','.2f'),('Living alone (%)','Living alone, %','.1f'),('PANDiet','PANDiet adequacy score','.1f')]))
 y=para('K1 combines fewer utensils, lower self-rated skills and a lower rating for cooking. About two-thirds live alone, compared with half of K2. Yet mean PANDiet differs by only 0.6 points. Living arrangement and adequacy were both excluded from this model.',y+1,size=10.8)+15
@@ -90,7 +111,7 @@ y=t2(y-8,['Group means','P1  Lower uptake','P2  Higher uptake'],by('Purchasing',
 y=para('P2 places greater weight on ethics and natural content and reports eating organic and local foods more often. Price matters to both groups, with means just above 3 on a four-point scale. P2 scores 0.82 points higher on environmental knowledge, yet its estimated emissions intensity is only 0.09 kg lower. Neither outcome was used to form these groups.',y+1,size=10.8)
 assert y<793,y
 foot(2)
-y=head(3,'03   Overlap','Where the profiles intersect','Of the 72 plant-rich students, 57 (79%) had higher cooking scores. Look the other way and only 57 of the 373 students with higher cooking scores (15%) were in the plant-rich group.')
+y=head(3,'Overlap between profiles','Of the 72 plant-rich students, 57 (79%) had higher cooking scores. Look the other way and only 57 of the 373 students with higher cooking scores (15%) were in the plant-rich group.')
 y=sect('How often each food group falls in K2 or P2',y)
 txt(L,y,'Share of each food group (%)',9,'Helvetica',mute);y+=18
 for i in [1,2,3]:
@@ -110,12 +131,12 @@ for i in [1,2,3]:
 y=tab(y-8,['Students','K1','K2','P1','P2'],[span-268,67,67,67,67],rows)
 y=note('K1 + K2 and P1 + P2 each equal the size of the food group. Within K1, 60 of 209 students fall in P2. Within K2, 194 of 373 do.',y)
 y=para('Adjusted Rand index (ARI) measures agreement between pairs of assignments after allowing for chance. It is 1 for identical partitions and around 0 for chance-level agreement. Food versus kitchen gives 0.016, food versus purchasing 0.020, and kitchen versus purchasing 0.029. The overlap is weak even where the percentages show a gradient.',y+10,size=10.8)+15
-y=sect('What the university could test',y)
+y=sect('Possible follow-up studies',y)
 y=para('Pilot a low-cost pulse dish alongside a familiar ready-to-eat option. F1 has the lowest pulse intake, while price matters in both purchasing groups. Track uptake, repeat selection and food waste. A separate equipment-loan or short cooking session could target students who report practical barriers. Measure participation and changes in eating habits before expanding either pilot.',y,size=10.8)
 y=note('The survey is observational and self-reported. These are hypotheses for a pilot. The partitions cannot show that changing skills or purchasing motives will change a student\'s diet.',y+7)
 assert y<796,y
 foot(3)
-y=head(4,'04   Emissions','Food priorities and emissions','Students who favored organic and local foods had similar estimated dietary emissions to their peers. The direction of this small difference varied across food profiles.')
+y=head(4,'Food priorities and emissions','Students who favored organic and local foods had similar estimated dietary emissions to their peers. The direction of this small difference varied across food profiles.')
 contrasts=pd.read_csv(r/'emissions_contrasts.csv')
 y=sect('Differences in mean emissions per 2,000 kcal',y)
 y=note('Each dot gives the first group mean minus the second in kg CO2e. The line shows a 95% bootstrap interval. Values to the left of zero indicate lower emissions for the first group.',y)+12
@@ -126,7 +147,7 @@ for v in [-2,-1,0,1]:
     txt(pos(v),y+155,str(v),8.5,'Helvetica',mute,'center')
 for i,row in contrasts.iterrows():
     yy=y+14+i*28
-    color=teal if i==0 else '#88511F'
+    color=teal if i==0 else gold
     lab=['F3 minus F2','P2 minus P1','P2 minus P1 in F1','P2 minus P1 in F2','P2 minus P1 in F3'][i]
     txt(L,yy+3,lab,9,'Helvetica-Bold',color)
     line(pos(row.lower),yy,pos(row.upper),yy,color,1.8)
@@ -140,26 +161,30 @@ for i,row in contrasts.iloc[1:].iterrows():
                  str(row.n_second),f'{row.mean_second:.2f}',str(row.n_first),f'{row.mean_first:.2f}'])
 y=tab(y-8,['Food profile','P1 students','P1 mean','P2 students','P2 mean'],[span-322,85,76,85,76],rows)
 y=para('Within F1, the higher-uptake group (P2) averaged 0.32 kg more CO2e per 2,000 kcal. In F2 and F3 it averaged 0.30 and 0.20 kg less. All three intervals include zero, so the data leave the direction uncertain. The contrast between F3 and F2 is much larger and its interval stays below zero.',y+3,size=10.6,lead=15)+14
-y=sect('What this comparison can tell us',y)
+y=sect('Scope of the emissions comparison',y)
 y=para('A canteen evaluating a menu change should measure the foods served and their estimated emissions directly. A survey of organic and local preferences alone would miss large differences in what students eat. The questionnaire estimates emissions from food quantities and item factors, so it cannot isolate the effect of sourcing.',y,size=10.6,lead=15)+8
 y=note('For each contrast we resampled students with replacement 5,000 times within each group, keeping group sizes and labels fixed. The endpoints are the 2.5th and 97.5th percentiles. These exploratory intervals omit clustering uncertainty, reporting error and any adjustment for multiple comparisons.',y)
 assert y<798,y
 foot(4)
-y=head(5,'05   Evaluation','How well do the groups hold up?','K-means was fitted separately to each standardized feature set. We tested two to six groups and compared each selected solution with a simple median split in the same feature space.')
+y=head(5,'Cluster evaluation','K-means was fitted separately to each standardized feature set. We tested two to six groups and compared each selected solution with a simple median split in the same feature space.')
 y=sect('Silhouette by candidate group count',y)
-views=['Food','Kitchen','Purchasing']; colors=[teal,gold,'#535B78'];xx=L+49;yy=y+5;ww=span-88;hh=104
+views=['Food','Kitchen','Purchasing']; colors=[teal,gold,'#181818'];xx=L+49;yy=y+5;ww=span-88;hh=104
 for v in [.1,.2,.3,.4]:
     sy=yy+hh-(v-.1)/.3*hh;line(xx,sy,xx+ww,sy);txt(xx-8,sy+3,f'{v:.1f}',9,'Helvetica',mute,'right')
 for j,v in enumerate(views):
     data=m[(m['view']==v)&(m.method=='k-means')]
     coords=[(xx+(k-2)*ww/4,yy+hh-(s-.1)/.3*hh) for k,s in zip(data.k,data.silhouette)]
-    for a,b in zip(coords,coords[1:]):line(*a,*b,colors[j],1.6)
+    c.setDash([[], [4, 3], [1, 2]][j])
+    for a,b in zip(coords,coords[1:]):line(*a,*b,colors[j],1.4)
+    c.setDash()
     for px,py in coords:
         c.setFillColor(HexColor(colors[j]));c.circle(px,H-py,2.7,fill=1,stroke=0)
 for k in range(2,7):txt(xx+(k-2)*ww/4,yy+hh+15,str(k),9,align='center')
 y=yy+hh+35
 for j,v in enumerate(views):
-    x=L+64+123*j;line(x,y-3,x+15,y-3,colors[j],2);txt(x+20,y,v,9)
+    x=L+64+123*j
+    c.setDash([[], [4, 3], [1, 2]][j]);line(x,y-3,x+15,y-3,colors[j],1.4);c.setDash()
+    txt(x+20,y,v,9)
 y=para('We selected the highest mean silhouette among solutions with at least 5% of students in every group. A silhouette near 1 indicates well-separated groups, near 0 indicates overlap. Food separation is modest. Its Calinski-Harabasz index favors two groups (119 vs 111), so the three food profiles are a useful description with uncertain boundaries.',y+27,size=10.6,lead=15)+9
 y=sect('Selected solution versus a median split',y)
 rows=[]
@@ -176,13 +201,13 @@ y=tab(y-8,['ARI by view','Other seeds, min','80% samples, median (P10-P90)','Unf
 y=note('Ten other seeds used 20 starts each. Thirty random 80% subsamples were transformed and refitted separately at the selected k, then compared on shared students. The final column repeats this comparison after excluding all 184 flagged records. Cooking is the most sensitive to which students are included.',y)
 assert y<796,y
 foot(5)
-y=head(6,'06   Sensitivity','Why keep a third food profile?','With two clusters, most students in the mixed and plant-rich profiles end up together. A third cluster reveals how their diets differ even when both groups eat plenty of vegetables.')
+y=head(6,'Sensitivity of the food profiles','With two clusters, most students in the mixed and plant-rich profiles end up together. A third cluster reveals how their diets differ even when both groups eat plenty of vegetables.')
 alt=pd.read_csv(r/'food_two_vs_three.csv').set_index('Food')
 y=sect('Where the same students go when k changes',y)
 y=tab(y-8,['Three-group solution','Lower vegetable mean','Higher vegetable mean'],[span-275,136,139],
       [[lab,str(alt.loc[i,'Lower vegetable mean']),str(alt.loc[i,'Higher vegetable mean'])] for i,lab in enumerate(['F1   Low produce','F2   Mixed','F3   Plant-rich'],1)])
 y=para('The two columns show assignments from the two-group fit. Its higher-vegetable group contains 274 of 305 mixed-diet students and 64 of 72 plant-rich students. At k = 3 these profiles have similar mean PANDiet scores (59.1 and 60.2) but very different intakes of the selected meats (73 and 4 g per 2,000 kcal).',y+2,size=10.6,lead=15)+15
-y=sect('Which inputs matter most to the assignments?',y)
+y=sect('Sensitivity to omitted features',y)
 y=note('We removed one food feature at a time, refitted three clusters and compared the new assignments with the original ones. A lower ARI means the grouping changed more.',y)+6
 sens=pd.read_csv(r/'feature_sensitivity.csv')
 for idx,row in sens.iterrows():
@@ -190,12 +215,12 @@ for idx,row in sens.iterrows():
     rect(L+104,y-5,335,8,bg);rect(L+104,y-5,335*row.ARI,8,teal if idx>0 else gold)
     txt(R,y+3,f'{row.ARI:.3f}',10,'Helvetica-Bold',ink,'right');y+=19
 y=para('Omitting the selected meats changes the partition most. Removing ready meals changes it least. The grouping is more sensitive to the definition of diet than to the choice of random seed. These comparisons describe this model and cannot establish which foods cause a change in emissions.',y+9,size=10.6,lead=15)+14
-y=sect('How clear are individual assignments?',y)
+y=sect('Separation within each food profile',y)
 y=t3(y-8,['Food profile','F1','F2','F3'],[[label,*[format(v,fmt) for v in bound[col]]] for col,label,fmt in [('mean_silhouette','Mean silhouette','.3f'),('negative','Negative silhouette, students','.0f'),('negative_share','Share of profile','.1%')]])
 y=note('For 40 students, the average distance to members of another group was smaller than the average distance to others in their assigned group. K-means assigns by distance to centers. These two criteria can disagree, especially near a boundary. Use the profiles to plan a pilot and ask students directly about individual needs.',y)
 assert y<798,y
 foot(6)
-y=head(7,'07   Methods','From survey rows to profiles','The analysis uses the supplied workbook, behavioural CSV and variable description. The 582 workbook IDs are unique. No source cells in either data table were missing.')
+y=head(7,'Data and methods','The analysis uses the supplied workbook, behavioural CSV and variable description. The 582 workbook IDs are unique. No source cells in either data table were missing.')
 for title,body in [
 ('Row alignment and units','Both files describe the same students in the same order. Before joining, the script checks 25 identically named fields, including BMI, food intakes and reporting flags, plus daily energy under its two column names. Daily intake measures quantity. Intake per 2,000 kcal is daily intake multiplied by 2,000 and divided by daily energy. This compares food mix at the same energy level. Daily and normalized versions were never entered together.'),
 ('Choosing features','Food uses seven quantities from the food-frequency questionnaire (page 1). Combining red meat, pork, processed meat and offal prevents closely related categories from receiving three separate weights. Poultry is outside this measure. Kitchen uses the three practical cooking measures on page 2. Purchasing uses three motives plus reported organic and local food frequency. These five variables capture stated priorities and habits. The survey does not record spending. IDs, demographics and outcome scores were excluded from all fits.'),

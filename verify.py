@@ -3,6 +3,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from analyze import ari, fit, metrics, sqdist
+from make_explorer import build as build_explorer
 
 base = Path(__file__).resolve().parent
 root = base / 'results'
@@ -60,7 +61,8 @@ def verify():
             assert row[key] == (part[field] == int(key[1])).sum()
     assert (base / 'Student_diet_profiles.pdf').read_bytes().startswith(b'%PDF')
     html = (base / 'Profile_explorer.html').read_text(encoding='utf-8')
-    assert '/*GROUP_DATA*/' not in html and 'const data=[{' in html
+    template = (base / 'explorer_template.html.txt').read_text(encoding='utf-8')
+    assert html == build_explorer(groups, template), 'Regenerate the explorer from the saved results.'
     print('Checks passed for the algorithms, model selection, group counts, contrasts and 72 explorer selections.')
 
 
